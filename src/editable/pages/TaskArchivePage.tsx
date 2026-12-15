@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, BriefcaseBusiness, ChevronDown, ChevronLeft, Download, FileText, Globe, MapPin, Phone, Search, Star, UserRound } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness, ChevronDown, ChevronLeft, Download, FileText, Globe, MapPin, Phone, Search, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { fetchPaginatedTaskPosts, buildPostUrl } from '@/lib/task-data'
@@ -341,43 +341,6 @@ function ArchivePostCard({
 }
 
 /* ── Rating helpers ─────────────────────────────────────────── */
-const hashStr = (value: string) => {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-const ratingOf = (post: SitePost) => {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return (
-    Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
-  )
-}
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
-function RatingLine({ post, center = false }: { post: SitePost; center?: boolean }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
-  return (
-    <div className={`mt-2.5 flex items-center gap-2 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star
-            key={i}
-            className={`h-3.5 w-3.5 ${i < filled ? 'fill-[#B331F1] text-[#B331F1]' : 'fill-[#EEE5FF] text-[#EEE5FF]'}`}
-          />
-        ))}
-      </span>
-      <span className="text-xs font-bold text-[#1A0A2E]">{rating.toFixed(1)}</span>
-      <span className="text-xs text-[#7A6B99]">({reviewsOf(post)})</span>
-    </div>
-  )
-}
-
 /* ═══════════════════════════════════════════════════════════════
    CARD COMPONENTS — homepage visual style
 ═══════════════════════════════════════════════════════════════ */
@@ -404,7 +367,6 @@ function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: strin
         <h2 className="mt-2 line-clamp-2 text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-[#1A0A2E] group-hover:text-[#B331F1] transition">
           {post.title}
         </h2>
-        <RatingLine post={post} />
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#7A6B99]">{getSummary(post)}</p>
         <span className="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-[#B331F1]">
           Read article <ArrowUpRight className="h-3.5 w-3.5" />
@@ -451,7 +413,6 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
         <h2 className="text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-[#1A0A2E] transition group-hover:text-[#B331F1]">
           {post.title}
         </h2>
-        <RatingLine post={post} />
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#7A6B99]">{getSummary(post)}</p>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#EEE5FF] pt-4 text-xs font-semibold text-[#7A6B99]">
           {location && (
@@ -494,7 +455,6 @@ function ClassifiedArchiveCard({ post, href }: { post: SitePost; href: string })
       <h2 className="mt-4 text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-[#1A0A2E] group-hover:text-[#B331F1] transition">
         {post.title}
       </h2>
-      <RatingLine post={post} />
       <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[#7A6B99]">{getSummary(post)}</p>
       <div className="mt-4 flex items-center justify-between border-t border-[#EEE5FF] pt-3 text-xs font-semibold text-[#7A6B99]">
         <span className="inline-flex items-center gap-1">
@@ -587,7 +547,6 @@ function PdfArchiveCard({ post, href }: { post: SitePost; href: string }) {
       <h2 className="mt-5 text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-[#1A0A2E] group-hover:text-[#B331F1] transition">
         {post.title}
       </h2>
-      <RatingLine post={post} />
       <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[#7A6B99]">
         {getSummary(post)}
       </p>
@@ -618,7 +577,6 @@ function ProfileArchiveCard({ post, href }: { post: SitePost; href: string }) {
           {role}
         </p>
       )}
-      <RatingLine post={post} center />
       <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#7A6B99]">{getSummary(post)}</p>
     </Link>
   )

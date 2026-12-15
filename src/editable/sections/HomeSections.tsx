@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   ArrowRight, Bookmark, Building2, ChevronRight, FileText, Image as ImageIcon,
-  Megaphone, Star, UserRound, Sparkles, TrendingUp, Zap,
+  Megaphone, UserRound, Sparkles, TrendingUp, Zap,
 } from 'lucide-react'
 import type { SitePost } from '@/lib/site-connector'
 import type { HomeTimeSection } from '@/lib/task-data'
@@ -47,41 +47,6 @@ function getExcerpt(post?: SitePost | null, limit = 130) {
 function categoryOf(post?: SitePost | null) {
   const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
   return (typeof content.category === 'string' && content.category) || post?.tags?.[0] || ''
-}
-
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-function ratingOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((3.7 + (h % 13) / 10) * 10) / 10
-}
-
-function reviewsOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.reviewCount ?? content.reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
-function Stars({ rating, className = 'h-4 w-4' }: { rating: number; className?: string }) {
-  const rounded = Math.round(rating)
-  return (
-    <span className="inline-flex items-center gap-[3px]" aria-label={`${rating} out of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Star
-          key={i}
-          className={`${className} ${i < rounded ? 'fill-[#B331F1] text-[#B331F1]' : 'fill-[#EEE5FF] text-[#EEE5FF]'}`}
-        />
-      ))}
-    </span>
-  )
 }
 
 function dedupePosts(posts: SitePost[]) {
@@ -291,9 +256,6 @@ function GridPostCard({ post, href, accentColor }: { post: SitePost; href: strin
         </p>
         <div className="mt-4 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <Stars rating={ratingOf(post)} className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold text-[#1A0A2E]">{ratingOf(post).toFixed(1)}</span>
-            <span className="text-xs text-[#7A6B99]">({reviewsOf(post)})</span>
           </div>
           <span className="text-xs font-extrabold transition" style={{ color: accentColor }}>
             View →

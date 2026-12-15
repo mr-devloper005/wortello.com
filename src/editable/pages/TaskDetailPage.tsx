@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
   ArrowLeft, ArrowUpRight, Bookmark, Building2, Camera, CheckCircle2, Download,
-  ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Star, Tag, UserRound,
+  ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Tag, UserRound,
 } from 'lucide-react'
 import { buildPostMetadata, buildTaskMetadata } from '@/lib/seo'
 import { fetchArticleComments, fetchTaskPostBySlug, fetchTaskPosts } from '@/lib/task-data'
@@ -162,24 +162,6 @@ const mapSrcFor = (post: SitePost) => {
 }
 
 /* ── Rating helpers ────────────────────────────────────────────── */
-const hashStr = (value: string) => {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-const ratingOf = (post: SitePost) => {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return (
-    Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
-  )
-}
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
 /* ═══════════════════════════════════════════════════════════════
    MAIN DETAIL VIEW DISPATCHER
 ═══════════════════════════════════════════════════════════════ */
@@ -221,25 +203,12 @@ function DetailMeta({
   category?: string
   center?: boolean
 }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
   return (
     <div
       className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 ${center ? 'justify-center' : ''}`}
     >
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star
-            key={i}
-            className={`h-[18px] w-[18px] ${i < filled ? 'fill-[#B331F1] text-[#B331F1]' : 'fill-[#EEE5FF] text-[#EEE5FF]'}`}
-          />
-        ))}
-      </span>
-      <span className="text-sm font-extrabold text-[#1A0A2E]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[#7A6B99]">{reviewsOf(post)} reviews</span>
       {category ? (
         <>
-          <span className="h-1 w-1 rounded-full bg-[#7A6B99] opacity-50" />
           <span className="rounded-full bg-[#F3E8FF] px-3 py-1 text-xs font-extrabold text-[#B331F1]">
             {category}
           </span>
