@@ -142,11 +142,13 @@ jobs:
             git checkout main
             git reset --hard origin/main
 
-            if [ -z "${GHCR_USERNAME:-}" ] || [ -z "${GHCR_TOKEN:-}" ]; then
-              echo "Deploy preflight failed: GHCR_USERNAME and GHCR_TOKEN secrets are required for VPS image pull."
-              exit 1
+            if [ -n "${GHCR_USERNAME:-}" ] && [ -n "${GHCR_TOKEN:-}" ] \
+               && echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin; then
+              echo "GHCR login ok."
+            else
+              echo "GHCR login unavailable; clearing stale credentials and pulling anonymously."
+              docker logout ghcr.io >/dev/null 2>&1 || true
             fi
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
 
             docker compose -f docker-compose.vps.yml pull
             docker compose -f docker-compose.vps.yml up -d --remove-orphans
